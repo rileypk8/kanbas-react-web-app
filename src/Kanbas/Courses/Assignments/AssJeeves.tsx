@@ -3,13 +3,20 @@ import { addPiece } from "./reducer";
 import { useDispatch } from "react-redux";
 import { useLocation } from "react-router";
 import { useNavigate } from "react-router-dom";
+import * as client from "./client";
 
-let nextPieceId = 0;
+let nextPieceId = 1000;
 
 export default function AssJeeves() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const thisCourse = pathname.split('/')[3];
+
+  const createAssignment = async (course: string, assignment: any) => {
+      const newAssignment = await client.createAssignment(course, assignment);
+      dispatch(addPiece(newAssignment));
+  };
 
   return (
     <div id="wd-bootyActions" className="d-flex">
@@ -29,10 +36,9 @@ export default function AssJeeves() {
         <button className="btn btn-lg btn-danger me-1"
           id="wd-add-piece-click"
           onClick={(e) => {
-            const pid = nextPieceId++;
-            const thisCourse = pathname.split('/')[3];
-            dispatch(addPiece({ pid: pid, course: thisCourse }));
-            navigate(String(pid));
+            const pid = `A${nextPieceId++}`;
+            createAssignment(thisCourse, { _id: pid, title: "", })
+              .then((result) => navigate(String(pid)));
           }} >
           <FaPlus className="position-relative me-2" style={{ bottom: "1px" }} />
           Assignment

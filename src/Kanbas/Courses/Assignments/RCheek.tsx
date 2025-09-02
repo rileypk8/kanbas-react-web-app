@@ -2,11 +2,17 @@ import { IoEllipsisVertical } from "react-icons/io5";
 import { FaTrash } from "react-icons/fa6";
 import GreenCheckmark from "../Modules/GreenCheckmark";
 import { deletePiece } from "./reducer";
-import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import * as client from "./client";
 
 export default function RCheek({ piece }: { piece: any }) {
   const dispatch = useDispatch();
+  const removeAssignment = async (assignmentId: string) => {
+      await client.deleteAssignment(assignmentId);
+      dispatch(deletePiece(assignmentId));
+  };
+
   return (
     <div className="float-end d-flex align-items-center">
       <button className="btn btn-light"
@@ -33,7 +39,7 @@ export default function RCheek({ piece }: { piece: any }) {
               <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">
                 Cancel </button>
               <button type="button" data-bs-dismiss="modal" className="btn btn-danger"
-                onClick={(e) => dispatch(deletePiece(piece._id))}>
+                onClick={(e) => removeAssignment(piece._id)}>
                 Ok
               </button>
             </div>

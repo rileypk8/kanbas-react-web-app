@@ -1,8 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { assignments } from "../../Database";
 
 const initialState = {
-    booty: assignments
+    booty: [],
 };
 const bbl = createSlice({
     name: "bbl",
@@ -15,7 +14,7 @@ const bbl = createSlice({
 
         addPiece: (state, { payload: piece }) => {
             const newPiece: any = {
-                _id: piece.pid.toString(),
+                _id: piece._id,
                 lessons: [],
                 title: "",
                 course: piece.course,
@@ -27,6 +26,7 @@ const bbl = createSlice({
                 new: true,
             };
             state.booty = [...state.booty, newPiece] as any;
+            console.log(state.booty)
         },
         deletePiece: (state, { payload: pieceId }) => {
             state.booty = state.booty.filter(

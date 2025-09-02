@@ -1,23 +1,37 @@
 import { useLocation, useParams } from "react-router";
 import { Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import * as db from "../../Database"
-import React, { useState } from "react";
-import { addPiece, updatePiece, deletePiece } from "./reducer";
+import React, { useEffect } from "react";
+import { updatePiece, deletePiece } from "./reducer";
+import * as client from "./client";
+import { setBooty } from "./reducer";
 
-export default function AssignmentEditor() {
+export default function AssignmentEditor(course: any) {
 
     const { aid } = useParams();
     const { pathname } = useLocation();
     const donePath = pathname.substring(0, pathname.lastIndexOf('/'));
-    const { booty } = useSelector((state: any) => state.bbl);
     const dispatch = useDispatch();
+
+    const saveAssignment = async (assignment: any) => {
+        /* const status = */ await client.updateAssignment(assignment);
+        dispatch(updatePiece(assignment));
+    };
+
+    const removeAssignment = async (assignmentId: string) => {
+        await client.deleteAssignment(assignmentId);
+        dispatch(deletePiece(assignmentId));
+    };
+
+    const { booty } = useSelector((state: any) => state.bbl);
     let piece = booty.find((p: any) => p._id === aid);
 
     /*
     console.log("sup?");
     console.log(aid);
-    console.log(piece)
+    console.log(course);
+    console.log(piece);
+    console.log(booty);
     */
 
     function update(state: any) {
@@ -165,8 +179,8 @@ export default function AssignmentEditor() {
                     <Link to={donePath}>
                         <button type="submit" id="wd-save" className="btn border-secondary btn-danger m-1"
                             onClick={(e) => {
-                                delete piece['new'];
-                                dispatch(updatePiece({ ...piece }))
+                                try { delete piece['new']; } catch (e) {};
+                                saveAssignment({ ...piece })
                             }}>
                             Save
                         </button>
@@ -174,7 +188,7 @@ export default function AssignmentEditor() {
 
                     <Link to={donePath}>
                         <button type="submit" id="wd-cancel" className="btn border-secondary btn-secondary m-1"
-                          onClick={(e) => piece.hasOwnProperty('new') && dispatch(deletePiece(piece._id))}>
+                          onClick={(e) => piece.hasOwnProperty('new') && removeAssignment(piece._id)}>
                             Cancel
                         </button>
                     </Link>

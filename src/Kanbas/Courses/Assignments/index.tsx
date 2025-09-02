@@ -4,15 +4,25 @@ import AssJeeves from "./AssJeeves";
 import { BsGripVertical, BsPlusLg } from "react-icons/bs";
 import { IoEllipsisVertical } from "react-icons/io5";
 import { useLocation, useParams } from "react-router";
+import { useEffect } from "react";
+import * as client from "./client";
 
-// import { addPiece, editPiece, updatePiece, deletePiece }
-//   from "./reducer";
+import { addPiece, setBooty } from "./reducer";
 import { useSelector, useDispatch } from "react-redux";
 
 export default function Assignments() {
     const { cid } = useParams();
     const { pathname } = useLocation();
     const assignments = useSelector((state: any) => state.bbl).booty;
+    const dispatch = useDispatch();
+
+    const fetchAssignments = async() => {
+        const assignments = await client.findAssignmentsForCourse(cid as string);
+        dispatch(setBooty(assignments));
+    };
+    useEffect(() => {
+        fetchAssignments();
+    }, []);
 
     /*
     console.log("index");
@@ -39,7 +49,6 @@ export default function Assignments() {
                     </div>
                     <ul id="wd-assignments-list" className="list-group rounded-0">
                         {assignments
-                            .filter((assignment: any) => assignment.course === cid)
                             .map((assignment: any) => (
                                 <li className="wd-cheek-li list-group-item">
                                     <LCheek />
