@@ -27,6 +27,7 @@ export default function Courses({ courses }: { courses: any[]; }) {
                     <Route path="Assignments" element={<Assignments />} />
                     <Route path="Assignments/:aid" element={<AssignmentEditor course={cid}/>} />
                     <Route path="People" element={<PeopleTable />} />
+                    <Route path="People/:uid" element={<PeopleTable />} />
                     <Route path="Grades" element={<Grades />} />
                 </Routes>
             </div>
