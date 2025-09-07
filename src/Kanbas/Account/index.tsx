@@ -4,6 +4,7 @@ import Profile from "./Profile";
 import AccountNavigation from "./Navigation";
 import { useSelector } from "react-redux";
 export default function Account() {
+    const { currentUser } = useSelector((state: any) => state.accountReducer);
     return (
         <div className="wd-account-screen">
         <div className="d-flex">
@@ -12,7 +13,7 @@ export default function Account() {
         </div>
         <div className="flex-fill p-4 pt-0">
         <Routes>
-        <Route path="/" element={ <Navigate to="/Kanbas/Account/Signin" /> } />
+        <Route path="/" element={ <Navigate to={currentUser ? "/Kanbas/Account/Profile" : "/Kanbas/Account/Signin" }/>} /> } />
         <Route path="/Signin" element={<Signin />} />
         <Route path="/Signup" element={<h1>Sign Up</h1>} />
         <Route path="/Profile" element={<Profile />} />

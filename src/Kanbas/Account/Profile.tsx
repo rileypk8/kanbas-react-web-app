@@ -1,16 +1,24 @@
 import * as client from "./client";
+import { useDispatch } from "react-redux";
+import { setCurrentUser } from "./reducer";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Profile() {
     const [profile, setProfile] = useState<any>({});
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const fetchProfile = async () => {
-        const account = await client.profile();
-        setProfile(account);
+        try {
+            const account = await client.profile();
+            setProfile(account);
+        } catch (err: any) {
+            navigate("/Kanbas/Account/Signin");
+        }
     };
     const signout = async () => {
         await client.signout();
+        dispatch(setCurrentUser(null));
         navigate("/Kanbas/Account/Signin");
     };
     useEffect(() => { fetchProfile(); }, []);
