@@ -1,5 +1,7 @@
+import { FaPlus } from "react-icons/fa6";
 import React, { useState, useEffect } from "react";
 import * as client from "./client";
+
 export default function PeopleTable() {
     const [users, setUsers] = useState<any[]>([]);
     const [role, setRole] = useState("");
