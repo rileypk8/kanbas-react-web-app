@@ -4,6 +4,17 @@ export default function PeopleTable() {
     const [users, setUsers] = useState<any[]>([]);
     const [role, setRole] = useState("");
     const [name, setName] = useState("");
+    const createUser = async () => {
+        const user = await client.createUser({
+            firstName: "New",
+            lastName: `User${users.length + 1}`,
+            username: `newuser${Date.now()}`,
+            password: "password123",
+            section: "S101",
+            role: "STUDENT",
+        });
+        setUsers([...users, user]);
+    };
     const filterUsersByName = async (name: string) => {
         setName(name);
         if (name) {
@@ -29,8 +40,14 @@ export default function PeopleTable() {
     useEffect(() => {
         fetchUsers();
     }, []);
+    // this should have something for 3.6.4's PeopleDetails but idk
+    // quite where. moving on.
     return (
         <div id="wd-people-table">
+        <button onClick={createUser} className="float-end btn btn-danger wd-add-people">
+        <FaPlus className="me-2" />
+        People
+        </button>
         <input onChange={(e) => filterUsersByName(e.target.value)} placeholder="Search people"
         className="form-control float-start w-25 me-2 wd-filter-by-name" />
         <select value={role} onChange={(e) =>filterUsersByRole(e.target.value)}
