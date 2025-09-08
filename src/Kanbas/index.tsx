@@ -3,6 +3,7 @@ import Dashboard from "./Dashboard";
 import KanbasNavigation from "./Navigation";
 import { Routes, Route, Navigate } from "react-router";
 import Courses from "./Courses";
+import ProtectedRoute from "./ProtectedRoute";
 import "./styles.css";
 import * as db from "./Database";
 import { useState } from "react";
@@ -39,9 +40,9 @@ export default function Kanbas() {
       <div className="wd-main-content-offset p-3">
         <Routes>
           <Route path="/" element={<Navigate to="Dashboard" />} />
-          <Route path="Account" element={<Account />} />
+          <Route path="Account/*" element={<Account />} />
           <Route path="Dashboard" element={
-
+            <ProtectedRoute>
               <Dashboard
                 courses={courses}
                 course={course}
@@ -49,8 +50,13 @@ export default function Kanbas() {
                 addNewCourse={addNewCourse}
                 deleteCourse={deleteCourse}
                 updateCourse={updateCourse} />
+            </ProtectedRoute>
             } />
-            <Route path="Courses/:cid/*" element={<Courses courses={courses} />} />
+            <Route path="Courses/:cid/*" element={
+                <ProtectedRoute>
+                    <Courses courses={courses} />
+                </ProtectedRoute>
+            } />
           </Routes>
         </div>
       </div>
