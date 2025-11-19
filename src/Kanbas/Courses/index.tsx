@@ -4,6 +4,7 @@ import PeopleTable from "./People/Table";
 import Home from "./Home";
 import Modules from "./Modules";
 import Grades from "./Grades";
+import Quizzes from "./Quizzes";
 import CoursesNavigation from "./Navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import { Route, Routes, useParams, useLocation } from "react-router";
@@ -26,6 +27,7 @@ export default function Courses({ courses }: { courses: any[]; }) {
                     <Route path="Modules" element={<Modules />} />
                     <Route path="Assignments" element={<Assignments />} />
                     <Route path="Assignments/:aid" element={<AssignmentEditor course={cid}/>} />
+                    <Route path="Quizzes" element={<Quizzes />} />
                     <Route path="People" element={<PeopleTable />} />
                     <Route path="People/:uid" element={<PeopleTable />} />
                     <Route path="Grades" element={<Grades />} />
