@@ -1,14 +1,18 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setCurrentUser } from "./reducer";
 import * as client from "./client";
 
 export default function Signup() {
     const [error, setError] = useState("");
-    const [user, setUser] = useState<any>({});
+    const [user, setUser] = useState<any>({ role: "STUDENT" });
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const signup = async () => {
         try {
-            await client.signup(user);
+            const currentUser = await client.signup(user);
+            dispatch(setCurrentUser(currentUser));
             navigate("/Kanbas/Account/Profile");
         } catch (err: any) {
             setError(err.response.data.message);
@@ -22,6 +26,11 @@ export default function Signup() {
         className="wd-username form-control mb-2" placeholder="username" />
         <input value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} type="password"
         className="wd-password form-control mb-2" placeholder="password" />
+        <select value={user.role} onChange={(e) => setUser({ ...user, role: e.target.value })}
+        className="wd-role form-control mb-2">
+            <option value="STUDENT">Student</option>
+            <option value="FACULTY">Faculty</option>
+        </select>
         <button onClick={signup} className="wd-signup-btn btn btn-primary mb-2"> Sign up </button><br />
         <Link to="/Kanbas/Account/Signin" className="wd-signin-link">Sign in</Link>
         </div>
