@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { updateQuiz } from "./reducer";
 import * as client from "./client";
+import QuestionsEditor from "./Questions";
 
 export default function QuizEditor() {
   const { cid, qid } = useParams();
@@ -318,13 +319,7 @@ export default function QuizEditor() {
         </div>
       )}
 
-      {activeTab === "questions" && (
-        <div className="quiz-questions-editor">
-          <div className="alert alert-info">
-            Questions editor will be implemented in Phase 4
-          </div>
-        </div>
-      )}
+      {activeTab === "questions" && <QuestionsEditor />}
     </div>
   );
 }
