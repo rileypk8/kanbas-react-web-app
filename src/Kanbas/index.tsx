@@ -4,6 +4,7 @@ import KanbasNavigation from "./Navigation";
 import { Routes, Route, Navigate } from "react-router";
 import Courses from "./Courses";
 import ProtectedRoute from "./ProtectedRoute";
+import Session from "./Account/Session";
 import "./styles.css";
 import * as db from "./Database";
 import { useState } from "react";
@@ -35,30 +36,32 @@ export default function Kanbas() {
   };
   return (
     <Provider store={store}>
-    <div id="wd-kanbas">
-      <KanbasNavigation />
-      <div className="wd-main-content-offset p-3">
-        <Routes>
-          <Route path="/" element={<Navigate to="Dashboard" />} />
-          <Route path="Account/*" element={<Account />} />
-          <Route path="Dashboard" element={
-            <ProtectedRoute>
-              <Dashboard
-                courses={courses}
-                course={course}
-                setCourse={setCourse}
-                addNewCourse={addNewCourse}
-                deleteCourse={deleteCourse}
-                updateCourse={updateCourse} />
-            </ProtectedRoute>
-            } />
-            <Route path="Courses/:cid/*" element={
+      <Session>
+        <div id="wd-kanbas">
+          <KanbasNavigation />
+          <div className="wd-main-content-offset p-3">
+            <Routes>
+              <Route path="/" element={<Navigate to="Dashboard" />} />
+              <Route path="Account/*" element={<Account />} />
+              <Route path="Dashboard" element={
                 <ProtectedRoute>
-                    <Courses courses={courses} />
+                  <Dashboard
+                    courses={courses}
+                    course={course}
+                    setCourse={setCourse}
+                    addNewCourse={addNewCourse}
+                    deleteCourse={deleteCourse}
+                    updateCourse={updateCourse} />
                 </ProtectedRoute>
-            } />
-          </Routes>
-        </div>
-      </div>
+                } />
+                <Route path="Courses/:cid/*" element={
+                    <ProtectedRoute>
+                        <Courses courses={courses} />
+                    </ProtectedRoute>
+                } />
+              </Routes>
+            </div>
+          </div>
+      </Session>
       </Provider>
 );}
