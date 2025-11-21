@@ -10,29 +10,38 @@ export default function Signup() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const signup = async () => {
+        console.log('[FRONTEND SIGNUP] Attempting signup with:', user);
         try {
             const currentUser = await client.signup(user);
+            console.log('[FRONTEND SIGNUP] Signup successful, user:', currentUser);
             dispatch(setCurrentUser(currentUser));
+            console.log('[FRONTEND SIGNUP] Dispatched to Redux, navigating to Profile');
             navigate("/Kanbas/Account/Profile");
         } catch (err: any) {
+            console.error('[FRONTEND SIGNUP] Error:', err);
             setError(err.response.data.message);
         }
     };
     return (
-        <div className="wd-signup-screen">
-        <h1>Sign up</h1>
-        {error && <div className="wd-error alert alert-danger">{error}</div>}
-        <input value={user.username} onChange={(e) => setUser({ ...user, username: e.target.value })}
-        className="wd-username form-control mb-2" placeholder="username" />
-        <input value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} type="password"
-        className="wd-password form-control mb-2" placeholder="password" />
-        <select value={user.role} onChange={(e) => setUser({ ...user, role: e.target.value })}
-        className="wd-role form-control mb-2">
-            <option value="STUDENT">Student</option>
-            <option value="FACULTY">Faculty</option>
-        </select>
-        <button onClick={signup} className="wd-signup-btn btn btn-primary mb-2"> Sign up </button><br />
-        <Link to="/Kanbas/Account/Signin" className="wd-signin-link">Sign in</Link>
+        <div className="wd-signup-screen container">
+          <div className="row">
+            <div className="col-md-4">
+              <h1>Sign up</h1>
+              {error && <div className="wd-error alert alert-danger">{error}</div>}
+              <input value={user.username} onChange={(e) => setUser({ ...user, username: e.target.value })}
+                className="wd-username form-control mb-2" placeholder="username" />
+              <input value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} type="password"
+                className="wd-password form-control mb-2" placeholder="password" />
+              <select value={user.role} onChange={(e) => setUser({ ...user, role: e.target.value })}
+                className="wd-role form-control mb-2">
+                <option value="STUDENT">Student</option>
+                <option value="FACULTY">Faculty</option>
+              </select>
+              <button onClick={signup} className="wd-signup-btn btn btn-primary w-100 mb-2">Sign up</button>
+              <br />
+              <Link to="/Kanbas/Account/Signin" className="wd-signin-link">Sign in</Link>
+            </div>
+          </div>
         </div>
     );
 }
