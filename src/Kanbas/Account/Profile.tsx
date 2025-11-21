@@ -11,6 +11,10 @@ export default function Profile() {
     const fetchProfile = async () => {
         try {
             const account = await client.profile();
+            // Format dob for date input (needs YYYY-MM-DD)
+            if (account.dob) {
+                account.dob = account.dob.substring(0, 10);
+            }
             setProfile(account);
         } catch (err: any) {
             navigate("/Kanbas/Account/Signin");
@@ -21,35 +25,57 @@ export default function Profile() {
         dispatch(setCurrentUser(null));
         navigate("/Kanbas/Account/Signin");
     };
+    const saveProfile = async () => {
+        console.log('[PROFILE] Saving:', profile);
+        const result = await client.updateProfile(profile);
+        console.log('[PROFILE] Save result:', result);
+    };
     useEffect(() => { fetchProfile(); }, []);
     return (
-        <div className="wd-profile-screen">
-        <h1>Profile</h1>
-        {profile && (
-            <div>
-            <input className="wd-username" value={profile.username}
-            onChange={(e) => setProfile({ ...profile, username: e.target.value })}/>
-            <input className="wd-password" value={profile.password}
-            onChange={(e) => setProfile({ ...profile, password: e.target.value })}/>
-            <input className="wd-firstname" value={profile.firstName}
-            onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}/>
-            <input className="wd-lastname" value={profile.lastName}
-            onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}/>
-            <input className="wd-dob" value={profile.dob}
-            onChange={(e) => setProfile({ ...profile, dob: e.target.value })} type="date"/>
-            <input className="wd-email" value={profile.email}
-            onChange={(e) => setProfile({ ...profile, email: e.target.value })}/>
-            <select className="wd-role" onChange={(e) => setProfile({ ...profile, role: e.target.value })}>
-            <option value="USER">User</option>
-            <option value="ADMIN">Admin</option>
-            <option value="FACULTY">Faculty</option>
-            <option value="STUDENT">Student</option>
-            </select>
-            <button onClick={signout} className="wd-signout-btn btn btn-danger w-100">
-            Sign out
-            </button>
+        <div className="wd-profile-screen container">
+          <div className="row">
+            <div className="col-md-4">
+              <h1>Profile</h1>
+              {profile && (
+                <div>
+                  <div className="mb-3">
+                    <label className="form-label">Username</label>
+                    <input className="form-control" value={profile.username || ""} readOnly />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">First Name</label>
+                    <input className="form-control" value={profile.firstName || ""}
+                      onChange={(e) => setProfile({ ...profile, firstName: e.target.value })} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Last Name</label>
+                    <input className="form-control" value={profile.lastName || ""}
+                      onChange={(e) => setProfile({ ...profile, lastName: e.target.value })} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Email</label>
+                    <input className="form-control" type="email" value={profile.email || ""}
+                      onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Date of Birth</label>
+                    <input className="form-control" type="date" value={profile.dob || ""}
+                      onChange={(e) => setProfile({ ...profile, dob: e.target.value })} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Role</label>
+                    <div className="form-control-plaintext">{profile.role}</div>
+                  </div>
+                  <button onClick={saveProfile} className="btn btn-primary w-100 mb-2">
+                    Save
+                  </button>
+                  <button onClick={signout} className="btn btn-danger w-100">
+                    Sign out
+                  </button>
+                </div>
+              )}
             </div>
-        )}
+          </div>
         </div>
     );
 }

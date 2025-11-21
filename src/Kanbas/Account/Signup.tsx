@@ -31,7 +31,8 @@ export default function Signup() {
               <input value={user.username} onChange={(e) => setUser({ ...user, username: e.target.value })}
                 className="wd-username form-control mb-2" placeholder="username" />
               <input value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} type="password"
-                className="wd-password form-control mb-2" placeholder="password" />
+                className="wd-password form-control mb-2" placeholder="password"
+                onKeyDown={(e) => e.key === "Enter" && signup()} />
               <select value={user.role} onChange={(e) => setUser({ ...user, role: e.target.value })}
                 className="wd-role form-control mb-2">
                 <option value="STUDENT">Student</option>
