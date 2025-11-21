@@ -6,13 +6,16 @@ export default function Session({ children }: { children: any }) {
     const [pending, setPending] = useState(true);
     const dispatch = useDispatch();
     const fetchProfile = async () => {
+        console.log('[SESSION] Fetching profile...');
         try {
             const currentUser = await client.profile();
+            console.log('[SESSION] Profile fetched successfully:', currentUser);
             dispatch(setCurrentUser(currentUser));
         } catch (err: any) {
-            console.error(err);
+            console.error('[SESSION] Profile fetch failed:', err.response?.status, err.response?.data);
         }
         setPending(false);
+        console.log('[SESSION] Pending set to false, rendering children');
     };
     useEffect(() => {
         fetchProfile();

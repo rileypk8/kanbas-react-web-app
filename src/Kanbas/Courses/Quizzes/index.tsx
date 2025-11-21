@@ -14,7 +14,10 @@ export default function Quizzes() {
   const { currentUser } = useSelector((state: any) => state.accountReducer);
   const [contextMenu, setContextMenu] = useState<string | null>(null);
 
+  console.log('[QUIZZES] Current user from Redux:', currentUser);
+  console.log('[QUIZZES] User role:', currentUser?.role);
   const isFaculty = currentUser?.role === "FACULTY";
+  console.log('[QUIZZES] Is faculty?', isFaculty);
 
   useEffect(() => {
     if (cid) {
