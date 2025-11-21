@@ -4,7 +4,7 @@ import * as client from "./client";
 import { useDispatch } from "react-redux";
 import { setCurrentUser } from "./reducer";
 export default function Signin() {
-    const [credentials, setCredentials] = useState<any>({});
+    const [credentials, setCredentials] = useState<any>({ username: "", password: "" });
     const navigate = useNavigate();
     const [error, setError] = useState("");
     const dispatch = useDispatch();

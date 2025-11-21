@@ -6,7 +6,7 @@ import * as client from "./client";
 
 export default function Signup() {
     const [error, setError] = useState("");
-    const [user, setUser] = useState<any>({ role: "STUDENT" });
+    const [user, setUser] = useState<any>({ username: "", password: "", role: "STUDENT" });
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const signup = async () => {
