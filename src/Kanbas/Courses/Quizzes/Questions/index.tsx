@@ -27,8 +27,9 @@ export default function QuestionsEditor() {
 
   const totalPoints = questions.reduce((sum: number, q: any) => sum + (q.points || 0), 0);
 
-  const handleAddQuestion = () => {
-    setEditingQuestion({ type: questionType });
+  const handleAddQuestion = (type: string) => {
+    setQuestionType(type);
+    setEditingQuestion({ type });
   };
 
   const handleSaveQuestion = async (questionData: any) => {
@@ -155,21 +156,34 @@ export default function QuestionsEditor() {
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h5>Total Points: {totalPoints}</h5>
         {!editingQuestion && (
-          <div className="d-flex align-items-center gap-2">
-            <select
-              className="form-select"
-              value={questionType}
-              onChange={(e) => setQuestionType(e.target.value)}
-              style={{ width: "auto" }}
+          <div className="dropdown">
+            <button
+              className="btn btn-danger dropdown-toggle"
+              type="button"
+              id="newQuestionDropdown"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
             >
-              <option value="MULTIPLE_CHOICE">Multiple Choice</option>
-              <option value="TRUE_FALSE">True/False</option>
-              <option value="FILL_BLANK">Fill in the Blank</option>
-            </select>
-            <button className="btn btn-danger" onClick={handleAddQuestion}>
               <FaPlus className="me-2" />
               New Question
             </button>
+            <ul className="dropdown-menu" aria-labelledby="newQuestionDropdown">
+              <li>
+                <button className="dropdown-item" onClick={() => handleAddQuestion("MULTIPLE_CHOICE")}>
+                  Multiple Choice
+                </button>
+              </li>
+              <li>
+                <button className="dropdown-item" onClick={() => handleAddQuestion("TRUE_FALSE")}>
+                  True/False
+                </button>
+              </li>
+              <li>
+                <button className="dropdown-item" onClick={() => handleAddQuestion("FILL_BLANK")}>
+                  Fill in the Blank
+                </button>
+              </li>
+            </ul>
           </div>
         )}
       </div>
