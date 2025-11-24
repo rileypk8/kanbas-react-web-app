@@ -12,6 +12,10 @@ export default function AssignmentEditor(course: any) {
     const { pathname } = useLocation();
     const donePath = pathname.substring(0, pathname.lastIndexOf('/'));
     const dispatch = useDispatch();
+    const { currentUser } = useSelector((state: any) => state.accountReducer);
+    const isFaculty = currentUser?.role === "FACULTY";
+    const isAdmin = currentUser?.role === "ADMIN";
+    const hasFacultyPermissions = isFaculty || isAdmin;
 
     const saveAssignment = async (assignment: any) => {
         /* const status = */ await client.updateAssignment(assignment);
@@ -51,14 +55,16 @@ export default function AssignmentEditor(course: any) {
                 <div className="row">
                     <input id="wd-name" className="form-control"
                         defaultValue={piece.title}
-                        onChange={(e) => update({ ...piece, title: e.target.value })} />
+                        onChange={(e) => update({ ...piece, title: e.target.value })}
+                        readOnly={!hasFacultyPermissions} />
                 </div>
                 <br />
 
                 <div className="row mb-4">
                     <textarea id="wd-description" className="form-control" cols={40} rows={10}
                         defaultValue={piece.desc}
-                        onChange={(e) => update({ ...piece, desc: e.target.value })} />
+                        onChange={(e) => update({ ...piece, desc: e.target.value })}
+                        readOnly={!hasFacultyPermissions} />
                 </div>
 
                 <div className="row mb-2">
@@ -67,7 +73,8 @@ export default function AssignmentEditor(course: any) {
                     </div>
                     <div className="col-md-7">
                         <input className="form-control" id="wd-points" defaultValue={piece.pts}
-                            onChange={(e) => update({ ...piece, pts: e.target.value })} />
+                            onChange={(e) => update({ ...piece, pts: e.target.value })}
+                            readOnly={!hasFacultyPermissions} />
                     </div>
                 </div>
                 <div className="row mb-2">
@@ -75,7 +82,7 @@ export default function AssignmentEditor(course: any) {
                         <label htmlFor="wd-group" className="col-form-label float-end">Assignment Group</label>
                     </div>
                     <div className="form-group col-7">
-                        <select className="form-control" id="wd-group">
+                        <select className="form-control" id="wd-group" disabled={!hasFacultyPermissions}>
                             <option selected>ASSIGNMENTS</option>
                             <option>Other</option>
                         </select>
@@ -86,7 +93,7 @@ export default function AssignmentEditor(course: any) {
                         <label htmlFor="wd-display-grade-as" className="col-form-label float-end">
                             Display Grade as</label></div>
                     <div className="col-7">
-                        <select id="wd-display-grade-as" className="form-control">
+                        <select id="wd-display-grade-as" className="form-control" disabled={!hasFacultyPermissions}>
                             <option selected value="PERCENTAGE">
                                 Percentage</option>
                         </select>
@@ -98,34 +105,34 @@ export default function AssignmentEditor(course: any) {
                             Submission Type</label>
                     </div>
                     <div className="col-6 border-gray float mb-2 m-2">
-                        <select id="wd-submission-type" className="form-control m-2">
+                        <select id="wd-submission-type" className="form-control m-2" disabled={!hasFacultyPermissions}>
                             <option selected value="ONLINE">
                                 Online</option>
                         </select>
                         <label className="form-label m-2"><strong>Online Entry Options</strong></label>
                         <div>
                             <div>
-                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-text-entry" />
+                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-text-entry" disabled={!hasFacultyPermissions} />
                                 <label className="col-form-label" htmlFor="wd-text-entry">Text Entry</label>
                             </div>
 
                             <div>
-                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-website-url" />
+                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-website-url" disabled={!hasFacultyPermissions} />
                                 <label className="col-form-label" htmlFor="wd-website-url">Website URL</label>
                             </div>
 
                             <div>
-                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-media-recordings" />
+                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-media-recordings" disabled={!hasFacultyPermissions} />
                                 <label className="col-form-label" htmlFor="wd-media-recordings">Media Recordings</label>
                             </div>
 
                             <div>
-                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-student-annotation" />
+                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-student-annotation" disabled={!hasFacultyPermissions} />
                                 <label className="col-form-label" htmlFor="wd-student-annotation">Student Annotation</label>
                             </div>
 
                             <div>
-                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-file-upload" />
+                                <input type="checkbox" className="form-check-input m-2" name="online-entry" id="wd-file-upload" disabled={!hasFacultyPermissions} />
                                 <label className="col-form-label" htmlFor="wd-file-upload">File Upload</label>
                             </div>
                         </div>
@@ -141,7 +148,7 @@ export default function AssignmentEditor(course: any) {
                             <label className="form-label m-2"><strong>Assign to:</strong></label>
                         </div>
                         <div className="row mx-1 mb-2">
-                            <select id="wd-assign-to" className="form-control">
+                            <select id="wd-assign-to" className="form-control" disabled={!hasFacultyPermissions}>
                                 <option selected value="everyone">
                                     Everyone</option>
                             </select>
@@ -153,7 +160,8 @@ export default function AssignmentEditor(course: any) {
                             <input className="form-control" type="date"
                                 id="wd-due-date"
                                 value={piece.due}
-                                onChange={(e) => update({ ...piece, due: e.target.value })} />
+                                onChange={(e) => update({ ...piece, due: e.target.value })}
+                                readOnly={!hasFacultyPermissions} />
                         </div>
                         <div className="row">
                             <div className="col-sm-6">
@@ -161,38 +169,42 @@ export default function AssignmentEditor(course: any) {
                                 <input className="form-control" type="date"
                                     id="wd-available-from"
                                     value={piece.afrom}
-                                    onChange={(e) => update({ ...piece, afrom: e.target.value })} />
+                                    onChange={(e) => update({ ...piece, afrom: e.target.value })}
+                                    readOnly={!hasFacultyPermissions} />
                             </div>
                             <div className="col-sm-6">
                                 <label className="form-label m-2" htmlFor="wd-available-until"><strong>Until:</strong></label>
                                 <input className="form-control" type="date"
                                     id="wd-available-until"
                                     value={piece.ato}
-                                    onChange={(e) => update({ ...piece, ato: e.target.value })} />
+                                    onChange={(e) => update({ ...piece, ato: e.target.value })}
+                                    readOnly={!hasFacultyPermissions} />
                                 <br />
                             </div>
                         </div>
                     </div>
                 </div>
                 <hr />
-                <div className="d-flex flex-row-reverse">
-                    <Link to={donePath}>
-                        <button type="submit" id="wd-save" className="btn border-secondary btn-danger m-1"
-                            onClick={(e) => {
-                                try { delete piece['new']; } catch (e) {};
-                                saveAssignment({ ...piece })
-                            }}>
-                            Save
-                        </button>
-                    </Link>
+                {hasFacultyPermissions && (
+                  <div className="d-flex flex-row-reverse">
+                      <Link to={donePath}>
+                          <button type="submit" id="wd-save" className="btn border-secondary btn-danger m-1"
+                              onClick={(e) => {
+                                  try { delete piece['new']; } catch (e) {};
+                                  saveAssignment({ ...piece })
+                              }}>
+                              Save
+                          </button>
+                      </Link>
 
-                    <Link to={donePath}>
-                        <button type="submit" id="wd-cancel" className="btn border-secondary btn-secondary m-1"
-                          onClick={(e) => piece.hasOwnProperty('new') && removeAssignment(piece._id)}>
-                            Cancel
-                        </button>
-                    </Link>
-                </div>
+                      <Link to={donePath}>
+                          <button type="submit" id="wd-cancel" className="btn border-secondary btn-secondary m-1"
+                            onClick={(e) => piece.hasOwnProperty('new') && removeAssignment(piece._id)}>
+                              Cancel
+                          </button>
+                      </Link>
+                  </div>
+                )}
             </form>
         </div >
     );
