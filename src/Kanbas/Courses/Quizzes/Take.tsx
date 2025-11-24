@@ -230,6 +230,13 @@ export default function QuizTake() {
   const currentQuestion = processedQuestions[currentQuestionIndex];
   const showOneAtTime = quiz.oneQuestionAtATime;
 
+  // Check if current question has an answer
+  const currentAnswer = answers.find((a) => a.question === currentQuestion._id);
+  const hasAnswer = currentAnswer && currentAnswer.answer !== null && currentAnswer.answer !== undefined && currentAnswer.answer !== "";
+
+  // Check if we should show Previous button (not if locked and one-at-a-time)
+  const showPrevious = !(quiz.lockQuestionsAfterAnswering && showOneAtTime);
+
   return (
     <div id="wd-quiz-take">
       {isPreview && (
@@ -270,15 +277,22 @@ export default function QuizTake() {
             {renderQuestion(currentQuestion)}
           </div>
           <div className="card-footer d-flex justify-content-between">
-            <button
-              className="btn btn-secondary"
-              onClick={handlePrevious}
-              disabled={currentQuestionIndex === 0}
-            >
-              Previous
-            </button>
+            {showPrevious && (
+              <button
+                className="btn btn-secondary"
+                onClick={handlePrevious}
+                disabled={currentQuestionIndex === 0}
+              >
+                Previous
+              </button>
+            )}
+            {!showPrevious && <div />}
             {currentQuestionIndex < processedQuestions.length - 1 ? (
-              <button className="btn btn-primary" onClick={handleNext}>
+              <button
+                className="btn btn-primary"
+                onClick={handleNext}
+                disabled={quiz.lockQuestionsAfterAnswering && !hasAnswer}
+              >
                 Next
               </button>
             ) : (

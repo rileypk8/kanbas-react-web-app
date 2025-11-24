@@ -17,7 +17,7 @@ export default function QuizDetails() {
     if (qid) {
       client.findQuizById(qid).then(setQuiz);
       if (!isFaculty && currentUser) {
-        attemptClient.findAttemptsForQuiz(qid).then((attempts: any[]) => {
+        attemptClient.getUserAttempts(qid).then((attempts: any[]) => {
           setAttemptCount(attempts.length);
         });
       }
