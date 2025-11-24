@@ -121,11 +121,15 @@ export default function Quizzes() {
                     </h5>
                   </div>
                   <div className="text-muted small">
-                    <div>{getAvailabilityStatus(quiz)}</div>
+                    <span>{getAvailabilityStatus(quiz)}</span>
                     {quiz.dueDate && (
-                      <div>Due: {new Date(quiz.dueDate).toLocaleDateString()}</div>
+                      <span> | Due: {new Date(quiz.dueDate).toLocaleDateString()}</span>
                     )}
-                    <div>{quiz.points} pts</div>
+                    <span> | {quiz.points} pts</span>
+                    <span> | {quiz.questionCount || 0} questions</span>
+                    {quiz.bestScore !== undefined && (
+                      <span> | Score: {quiz.bestScore}</span>
+                    )}
                   </div>
                 </div>
                 {isFaculty && (

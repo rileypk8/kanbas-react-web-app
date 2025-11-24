@@ -33,12 +33,15 @@ export default function QuizEditor() {
   useEffect(() => {
     if (qid) {
       client.findQuizById(qid).then((fetchedQuiz) => {
-        setQuiz({
+        const formattedQuiz = {
           ...fetchedQuiz,
-          dueDate: fetchedQuiz.dueDate ? new Date(fetchedQuiz.dueDate).toISOString().slice(0, 16) : "",
-          availableDate: fetchedQuiz.availableDate ? new Date(fetchedQuiz.availableDate).toISOString().slice(0, 16) : "",
-          untilDate: fetchedQuiz.untilDate ? new Date(fetchedQuiz.untilDate).toISOString().slice(0, 16) : "",
-        });
+          title: fetchedQuiz.title || "",
+          description: fetchedQuiz.description || "",
+          dueDate: fetchedQuiz.dueDate ? new Date(fetchedQuiz.dueDate).toISOString().slice(0, 10) : "",
+          availableDate: fetchedQuiz.availableDate ? new Date(fetchedQuiz.availableDate).toISOString().slice(0, 10) : "",
+          untilDate: fetchedQuiz.untilDate ? new Date(fetchedQuiz.untilDate).toISOString().slice(0, 10) : "",
+        };
+        setQuiz(formattedQuiz);
       });
     }
   }, [qid]);
@@ -103,7 +106,7 @@ export default function QuizEditor() {
               type="text"
               className="form-control"
               value={quiz.title}
-              onChange={(e) => setQuiz({ ...quiz, title: e.target.value })}
+              onChange={(e) => setQuiz((prev: any) => ({ ...prev, title: e.target.value }))}
             />
           </div>
 
@@ -113,7 +116,7 @@ export default function QuizEditor() {
               className="form-control"
               rows={4}
               value={quiz.description}
-              onChange={(e) => setQuiz({ ...quiz, description: e.target.value })}
+              onChange={(e) => setQuiz((prev: any) => ({ ...prev, description: e.target.value }))}
             />
           </div>
 
@@ -123,7 +126,7 @@ export default function QuizEditor() {
               <select
                 className="form-control"
                 value={quiz.quizType}
-                onChange={(e) => setQuiz({ ...quiz, quizType: e.target.value })}
+                onChange={(e) => setQuiz((prev: any) => ({ ...prev, quizType: e.target.value }))}
               >
                 <option value="GRADED_QUIZ">Graded Quiz</option>
                 <option value="PRACTICE_QUIZ">Practice Quiz</option>
@@ -137,7 +140,7 @@ export default function QuizEditor() {
               <select
                 className="form-control"
                 value={quiz.assignmentGroup}
-                onChange={(e) => setQuiz({ ...quiz, assignmentGroup: e.target.value })}
+                onChange={(e) => setQuiz((prev: any) => ({ ...prev, assignmentGroup: e.target.value }))}
               >
                 <option value="QUIZZES">Quizzes</option>
                 <option value="EXAMS">Exams</option>
@@ -156,7 +159,7 @@ export default function QuizEditor() {
                   className="form-check-input"
                   id="shuffleAnswers"
                   checked={quiz.shuffleAnswers}
-                  onChange={(e) => setQuiz({ ...quiz, shuffleAnswers: e.target.checked })}
+                  onChange={(e) => setQuiz((prev: any) => ({ ...prev, shuffleAnswers: e.target.checked }))}
                 />
                 <label className="form-check-label" htmlFor="shuffleAnswers">
                   Shuffle Answers
@@ -170,7 +173,7 @@ export default function QuizEditor() {
                     className="form-check-input"
                     id="timeLimit"
                     checked={!!quiz.timeLimit}
-                    onChange={(e) => setQuiz({ ...quiz, timeLimit: e.target.checked ? 20 : 0 })}
+                    onChange={(e) => setQuiz((prev: any) => ({ ...prev, timeLimit: e.target.checked ? 20 : 0 }))}
                   />
                   <label className="form-check-label" htmlFor="timeLimit">
                     Time Limit
@@ -181,7 +184,7 @@ export default function QuizEditor() {
                     type="number"
                     className="form-control mt-2"
                     value={quiz.timeLimit}
-                    onChange={(e) => setQuiz({ ...quiz, timeLimit: parseInt(e.target.value) })}
+                    onChange={(e) => setQuiz((prev: any) => ({ ...prev, timeLimit: parseInt(e.target.value) }))}
                     placeholder="Minutes"
                   />
                 )}
@@ -194,7 +197,7 @@ export default function QuizEditor() {
                     className="form-check-input"
                     id="multipleAttempts"
                     checked={quiz.multipleAttempts}
-                    onChange={(e) => setQuiz({ ...quiz, multipleAttempts: e.target.checked })}
+                    onChange={(e) => setQuiz((prev: any) => ({ ...prev, multipleAttempts: e.target.checked }))}
                   />
                   <label className="form-check-label" htmlFor="multipleAttempts">
                     Allow Multiple Attempts
@@ -205,7 +208,7 @@ export default function QuizEditor() {
                     type="number"
                     className="form-control mt-2"
                     value={quiz.howManyAttempts}
-                    onChange={(e) => setQuiz({ ...quiz, howManyAttempts: parseInt(e.target.value) })}
+                    onChange={(e) => setQuiz((prev: any) => ({ ...prev, howManyAttempts: parseInt(e.target.value) }))}
                     placeholder="How many attempts"
                   />
                 )}
@@ -217,7 +220,7 @@ export default function QuizEditor() {
                   className="form-check-input"
                   id="oneQuestionAtATime"
                   checked={quiz.oneQuestionAtATime}
-                  onChange={(e) => setQuiz({ ...quiz, oneQuestionAtATime: e.target.checked })}
+                  onChange={(e) => setQuiz((prev: any) => ({ ...prev, oneQuestionAtATime: e.target.checked }))}
                 />
                 <label className="form-check-label" htmlFor="oneQuestionAtATime">
                   One Question at a Time
@@ -230,7 +233,7 @@ export default function QuizEditor() {
                   className="form-check-input"
                   id="webcamRequired"
                   checked={quiz.webcamRequired}
-                  onChange={(e) => setQuiz({ ...quiz, webcamRequired: e.target.checked })}
+                  onChange={(e) => setQuiz((prev: any) => ({ ...prev, webcamRequired: e.target.checked }))}
                 />
                 <label className="form-check-label" htmlFor="webcamRequired">
                   Webcam Required
@@ -243,7 +246,7 @@ export default function QuizEditor() {
                   className="form-check-input"
                   id="lockQuestions"
                   checked={quiz.lockQuestionsAfterAnswering}
-                  onChange={(e) => setQuiz({ ...quiz, lockQuestionsAfterAnswering: e.target.checked })}
+                  onChange={(e) => setQuiz((prev: any) => ({ ...prev, lockQuestionsAfterAnswering: e.target.checked }))}
                 />
                 <label className="form-check-label" htmlFor="lockQuestions">
                   Lock Questions After Answering
@@ -256,7 +259,7 @@ export default function QuizEditor() {
                   type="text"
                   className="form-control"
                   value={quiz.accessCode}
-                  onChange={(e) => setQuiz({ ...quiz, accessCode: e.target.value })}
+                  onChange={(e) => setQuiz((prev: any) => ({ ...prev, accessCode: e.target.value }))}
                   placeholder="Optional access code"
                 />
               </div>
@@ -274,10 +277,10 @@ export default function QuizEditor() {
               <div className="mb-3">
                 <label className="form-label">Due</label>
                 <input
-                  type="datetime-local"
+                  type="date"
                   className="form-control"
                   value={quiz.dueDate}
-                  onChange={(e) => setQuiz({ ...quiz, dueDate: e.target.value })}
+                  onChange={(e) => setQuiz((prev: any) => ({ ...prev, dueDate: e.target.value }))}
                 />
               </div>
 
@@ -285,20 +288,20 @@ export default function QuizEditor() {
                 <div className="col-md-6 mb-3">
                   <label className="form-label">Available from</label>
                   <input
-                    type="datetime-local"
+                    type="date"
                     className="form-control"
                     value={quiz.availableDate}
-                    onChange={(e) => setQuiz({ ...quiz, availableDate: e.target.value })}
+                    onChange={(e) => setQuiz((prev: any) => ({ ...prev, availableDate: e.target.value }))}
                   />
                 </div>
 
                 <div className="col-md-6 mb-3">
                   <label className="form-label">Until</label>
                   <input
-                    type="datetime-local"
+                    type="date"
                     className="form-control"
                     value={quiz.untilDate}
-                    onChange={(e) => setQuiz({ ...quiz, untilDate: e.target.value })}
+                    onChange={(e) => setQuiz((prev: any) => ({ ...prev, untilDate: e.target.value }))}
                   />
                 </div>
               </div>
