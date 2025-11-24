@@ -14,6 +14,10 @@ export default function Assignments() {
     const { cid } = useParams();
     const { pathname } = useLocation();
     const assignments = useSelector((state: any) => state.bbl).booty;
+    const { currentUser } = useSelector((state: any) => state.accountReducer);
+    const isFaculty = currentUser?.role === "FACULTY";
+    const isAdmin = currentUser?.role === "ADMIN";
+    const hasFacultyPermissions = isFaculty || isAdmin;
     const dispatch = useDispatch();
 
     const fetchAssignments = async() => {
@@ -31,9 +35,11 @@ export default function Assignments() {
 
     return (
         <div id="wd-assignments">
-            <div> 
-                <AssJeeves />
-            </div>
+            {hasFacultyPermissions && (
+                <div>
+                    <AssJeeves />
+                </div>
+            )}
 
             <br /><br />
             <ul id="wd-assignment-list" className="list-group rounded-0">
@@ -43,8 +49,12 @@ export default function Assignments() {
                         ASSIGNMENTS
                         <div className="float-end">
                             <span id="wd-booty" className="p-2 me-3">40% of Total</span>
-                            <BsPlusLg className="position-relative me-2" style={{ bottom: "1px" }} />
-                            <IoEllipsisVertical className="fs-4" />
+                            {hasFacultyPermissions && (
+                                <>
+                                    <BsPlusLg className="position-relative me-2" style={{ bottom: "1px" }} />
+                                    <IoEllipsisVertical className="fs-4" />
+                                </>
+                            )}
                         </div>
                     </div>
                     <ul id="wd-assignments-list" className="list-group rounded-0">
@@ -61,8 +71,8 @@ export default function Assignments() {
                                         <span className="text-danger">Multiple Pieces</span> | <b>Not available until</b> May 6 at 12
                                         :00am | <b>Due:</b> May 13 at 11:59pm | 100 pts
                                     </div>
-                                    
-                                    <RCheek piece={assignment}/>
+
+                                    {hasFacultyPermissions && <RCheek piece={assignment}/>}
                                 </li>
                             ))}
                     </ul>
