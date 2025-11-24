@@ -28,3 +28,8 @@ export const getUserAttempts = async (quizId: string) => {
   const response = await axiosWithCredentials.get(`${QUIZZES_API}/${quizId}/attempts`);
   return response.data;
 };
+
+export const getCourseAttempts = async (courseId: string) => {
+  const response = await axiosWithCredentials.get(`${REMOTE_SERVER}/api/courses/${courseId}/quiz-attempts`);
+  return response.data;
+};

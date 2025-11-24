@@ -18,17 +18,17 @@ export default function Dashboard(
   const [showEnrollModal, setShowEnrollModal] = useState(false);
 
   const loadEnrollments = useCallback(async () => {
-    if (currentUser && !hasFacultyPermissions) {
+    if (currentUser && !isAdmin) {
       const courseIds = await enrollmentClient.getUserCourses(currentUser._id);
       setEnrolledCourseIds(courseIds);
     }
-  }, [currentUser, hasFacultyPermissions]);
+  }, [currentUser, isAdmin]);
 
   useEffect(() => {
     loadEnrollments();
   }, [loadEnrollments]);
 
-  const displayCourses = hasFacultyPermissions
+  const displayCourses = isAdmin
     ? courses
     : courses.filter((c) => enrolledCourseIds.includes(c._id));
 
@@ -43,7 +43,10 @@ export default function Dashboard(
 
   const handleUnenroll = async (courseId: string) => {
     if (!currentUser) return;
-    if (window.confirm("Are you sure you want to drop this course?")) {
+    const message = isFaculty
+      ? "Are you sure you want to stop teaching this course?"
+      : "Are you sure you want to drop this course?";
+    if (window.confirm(message)) {
       await enrollmentClient.unenrollFromCourse(currentUser._id, courseId);
       loadEnrollments();
     }
@@ -73,7 +76,7 @@ export default function Dashboard(
       )}
 
       <h2 id="wd-dashboard-published">
-        {hasFacultyPermissions ? "Published Courses" : "Enrolled Courses"} ({displayCourses.length})
+        {isAdmin ? "All Courses" : isFaculty ? "Teaching" : "Enrolled Courses"} ({displayCourses.length})
       </h2> <hr />
       <div id="wd-dashboard-courses" className="row">
         <div className="row row-cols-1 row-cols-md-5 g-4">
@@ -91,7 +94,7 @@ export default function Dashboard(
                       {course.description}
                     </p>
                     <button className="btn btn-primary">Go</button>
-                    {hasFacultyPermissions && (
+                    {isAdmin && (
                       <>
                         <button onClick={(event) => {
                           event.preventDefault();
@@ -110,12 +113,12 @@ export default function Dashboard(
                         </button>
                       </>
                     )}
-                    {!hasFacultyPermissions && (
+                    {!isAdmin && (
                       <button onClick={(event) => {
                         event.preventDefault();
                         handleUnenroll(course._id);
                       }} className="btn btn-danger float-end">
-                        Unenroll
+                        {isFaculty ? "Drop" : "Unenroll"}
                       </button>
                     )}
                   </div>
@@ -124,7 +127,7 @@ export default function Dashboard(
             </div>
           ))}
 
-          {!hasFacultyPermissions && (
+          {!isAdmin && (
             <div className="wd-dashboard-course col" style={{ width: "300px" }}>
               <div className="card rounded-3 overflow-hidden">
                 <div className="card-body d-flex flex-column align-items-center justify-content-center"
@@ -134,7 +137,7 @@ export default function Dashboard(
                     onClick={() => setShowEnrollModal(true)}
                     disabled={unenrolledCourses.length === 0}
                   >
-                    + Enroll in a course
+                    {isFaculty ? "+ Teach a course" : "+ Enroll in a course"}
                   </button>
                 </div>
               </div>
@@ -149,7 +152,7 @@ export default function Dashboard(
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Enroll in a Course</h5>
+                <h5 className="modal-title">{isFaculty ? "Teach a Course" : "Enroll in a Course"}</h5>
                 <button
                   type="button"
                   className="btn-close"
