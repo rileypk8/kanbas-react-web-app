@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import * as enrollmentClient from "../Enrollments/client";
@@ -13,18 +13,39 @@ export default function Dashboard(
   const { currentUser } = useSelector((state: any) => state.accountReducer);
   const isFaculty = currentUser?.role === "FACULTY";
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+  const [showEnrollModal, setShowEnrollModal] = useState(false);
 
-  useEffect(() => {
+  const loadEnrollments = useCallback(async () => {
     if (currentUser && !isFaculty) {
-      enrollmentClient.getUserCourses(currentUser._id).then((userCourses) => {
-        setEnrolledCourseIds(userCourses.map((c: any) => c._id));
-      });
+      const courseIds = await enrollmentClient.getUserCourses(currentUser._id);
+      setEnrolledCourseIds(courseIds);
     }
   }, [currentUser, isFaculty]);
+
+  useEffect(() => {
+    loadEnrollments();
+  }, [loadEnrollments]);
 
   const displayCourses = isFaculty
     ? courses
     : courses.filter((c) => enrolledCourseIds.includes(c._id));
+
+  const unenrolledCourses = courses.filter((c) => !enrolledCourseIds.includes(c._id));
+
+  const handleEnroll = async (courseId: string) => {
+    if (!currentUser) return;
+    await enrollmentClient.enrollInCourse(currentUser._id, courseId);
+    setShowEnrollModal(false);
+    loadEnrollments();
+  };
+
+  const handleUnenroll = async (courseId: string) => {
+    if (!currentUser) return;
+    if (window.confirm("Are you sure you want to drop this course?")) {
+      await enrollmentClient.unenrollFromCourse(currentUser._id, courseId);
+      loadEnrollments();
+    }
+  };
 
   return (
 
@@ -87,13 +108,69 @@ export default function Dashboard(
                         </button>
                       </>
                     )}
+                    {!isFaculty && (
+                      <button onClick={(event) => {
+                        event.preventDefault();
+                        handleUnenroll(course._id);
+                      }} className="btn btn-danger float-end">
+                        Unenroll
+                      </button>
+                    )}
                   </div>
                 </div>
               </Link>
             </div>
           ))}
+
+          {!isFaculty && (
+            <div className="wd-dashboard-course col" style={{ width: "300px" }}>
+              <div className="card rounded-3 overflow-hidden">
+                <div className="card-body d-flex flex-column align-items-center justify-content-center"
+                     style={{ minHeight: "200px" }}>
+                  <button
+                    className="btn btn-lg btn-primary w-100"
+                    onClick={() => setShowEnrollModal(true)}
+                    disabled={unenrolledCourses.length === 0}
+                  >
+                    + Enroll in a course
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Enrollment Modal */}
+      {showEnrollModal && (
+        <div className="modal show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Enroll in a Course</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowEnrollModal(false)}
+                ></button>
+              </div>
+              <div className="modal-body">
+                <div className="list-group">
+                  {unenrolledCourses.map((c) => (
+                    <button
+                      key={c._id}
+                      className="list-group-item list-group-item-action"
+                      onClick={() => handleEnroll(c._id)}
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
