@@ -66,7 +66,7 @@ export default function Profile() {
                   </div>
                   <div className="mb-3">
                     <label className="form-label">Role</label>
-                    {profile.role === "FACULTY" ? (
+                    {profile.role === "FACULTY" || profile.role === "ADMIN" ? (
                       <select className="form-control" value={profile.role}
                         onChange={(e) => setProfile({ ...profile, role: e.target.value })}>
                         <option value="FACULTY">Faculty</option>
