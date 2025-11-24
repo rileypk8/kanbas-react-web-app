@@ -106,18 +106,21 @@ export default function Grades() {
     );
   }
 
-  // Faculty view: Table of students x quizzes
-  const students = Array.from(
-    new Set(attempts.map((a) => a.user._id))
-  ).map((userId) => attempts.find((a) => a.user._id === userId)?.user);
+  // Faculty view: List of students with their quiz attempts
+  const studentAttemptsMap = new Map<string, any[]>();
 
-  const getStudentQuizScore = (studentId: string, quizId: string) => {
-    const studentAttempts = attempts.filter(
-      (a) => a.user._id === studentId && (a.quiz._id === quizId || a.quiz === quizId)
-    );
-    if (studentAttempts.length === 0) return null;
-    return Math.max(...studentAttempts.map((a) => a.score));
-  };
+  attempts.forEach((attempt: any) => {
+    const userId = attempt.user?._id || attempt.user;
+    if (!studentAttemptsMap.has(userId)) {
+      studentAttemptsMap.set(userId, []);
+    }
+    studentAttemptsMap.get(userId)?.push(attempt);
+  });
+
+  const students = Array.from(studentAttemptsMap.keys()).map((userId) => {
+    const firstAttempt = attempts.find((a) => (a.user?._id || a.user) === userId);
+    return firstAttempt?.user;
+  }).filter(Boolean);
 
   return (
     <div className="container">
@@ -125,34 +128,51 @@ export default function Grades() {
       {attempts.length === 0 ? (
         <div className="alert alert-info">No quiz attempts yet</div>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table className="table table-striped table-bordered">
-            <thead>
-              <tr>
-                <th>Student</th>
-                {quizzes.map((quiz) => (
-                  <th key={quiz._id}>{quiz.title}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((student: any) => (
-                <tr key={student._id}>
-                  <td>
-                    {student.firstName} {student.lastName}
-                  </td>
-                  {quizzes.map((quiz) => {
-                    const score = getStudentQuizScore(student._id, quiz._id);
-                    return (
-                      <td key={quiz._id} align="center">
-                        {score !== null ? `${score} / ${quiz.points}` : "-"}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div>
+          {students.map((student: any) => {
+            const studentId = student._id || student;
+            const studentAttempts = studentAttemptsMap.get(studentId) || [];
+
+            return (
+              <div key={studentId} className="card mb-3">
+                <div className="card-header">
+                  <h5>{student.firstName} {student.lastName}</h5>
+                </div>
+                <div className="card-body p-0">
+                  {studentAttempts.length === 0 ? (
+                    <p className="text-muted p-3">No quiz attempts</p>
+                  ) : (
+                    <ul className="list-group list-group-flush">
+                      {studentAttempts.map((attempt: any, index: number) => {
+                        const quiz = attempt.quiz;
+                        const quizId = quiz?._id || quiz;
+                        const quizTitle = quiz?.title || "Unknown Quiz";
+                        const quizPoints = quiz?.points || 0;
+                        const isLatest = index === 0;
+
+                        return (
+                          <li key={attempt._id} className="list-group-item">
+                            <strong>{quizTitle}:</strong> {attempt.score} / {quizPoints}
+                            <span className="text-muted ms-2">
+                              (Attempt {attempt.attemptNumber}, {new Date(attempt.submittedAt).toLocaleDateString()})
+                            </span>
+                            {isLatest && (
+                              <button
+                                className="btn btn-sm btn-link ms-2"
+                                onClick={() => handleViewResults(quizId, attempt._id)}
+                              >
+                                View Results
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

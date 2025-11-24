@@ -31,15 +31,13 @@ export default function QuizResults() {
         calculateScore(answers, qs);
         setAttempt({ answers, isComplete: true });
       } else if (location.state?.attemptId) {
-        // Load actual attempt
-        attemptClient.getUserAttempts(qid).then((attempts) => {
-          const currentAttempt = attempts.find(
-            (a: any) => a._id === location.state.attemptId
-          );
+        // Load specific attempt by ID
+        attemptClient.getAttemptById(location.state.attemptId).then((currentAttempt) => {
           setAttempt(currentAttempt);
           setScore(currentAttempt?.score || 0);
-          setUserAttempts(attempts);
         });
+        // Also load user attempts for the retake logic
+        attemptClient.getUserAttempts(qid).then(setUserAttempts);
       } else {
         // Load latest attempt
         attemptClient.getUserAttempts(qid).then((attempts) => {

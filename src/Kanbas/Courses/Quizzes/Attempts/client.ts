@@ -33,3 +33,8 @@ export const getCourseAttempts = async (courseId: string) => {
   const response = await axiosWithCredentials.get(`${REMOTE_SERVER}/api/courses/${courseId}/quiz-attempts`);
   return response.data;
 };
+
+export const getAttemptById = async (attemptId: string) => {
+  const response = await axiosWithCredentials.get(`${ATTEMPTS_API}/${attemptId}`);
+  return response.data;
+};
