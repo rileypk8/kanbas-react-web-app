@@ -1,9 +1,19 @@
 import { useParams, useNavigate } from "react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import * as quizClient from "./client";
 import * as questionClient from "./Questions/client";
 import * as attemptClient from "./Attempts/client";
+
+// Fisher-Yates shuffle
+const shuffleArray = <T,>(array: T[]): T[] => {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
 
 export default function QuizTake() {
   const { cid, qid } = useParams();
@@ -17,6 +27,25 @@ export default function QuizTake() {
   const [startTime] = useState(new Date());
 
   const isPreview = window.location.pathname.includes("/preview");
+
+  // Shuffle questions/answers if enabled
+  const processedQuestions = useMemo(() => {
+    if (!quiz || !quiz.shuffleAnswers || questions.length === 0) {
+      return questions;
+    }
+
+    return questions.map((q: any) => {
+      if (q.type === "MULTIPLE_CHOICE" && q.choices) {
+        return { ...q, choices: shuffleArray(q.choices) };
+      }
+      if (q.type === "TRUE_FALSE") {
+        // Shuffle True/False order
+        const order = Math.random() < 0.5 ? ["true", "false"] : ["false", "true"];
+        return { ...q, tfOrder: order };
+      }
+      return q;
+    });
+  }, [quiz, questions]);
 
   useEffect(() => {
     if (qid) {
@@ -67,7 +96,7 @@ export default function QuizTake() {
   };
 
   const handleNext = () => {
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < processedQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     }
   };
@@ -107,34 +136,27 @@ export default function QuizTake() {
         );
 
       case "TRUE_FALSE":
+        const tfOrder = question.tfOrder || ["true", "false"];
         return (
           <div className="mb-3">
-            <div className="form-check mb-2">
-              <input
-                type="radio"
-                className="form-check-input"
-                id={`true-${question._id}`}
-                name={`question-${question._id}`}
-                checked={answer?.answer === true}
-                onChange={() => handleAnswerChange(question._id, true)}
-              />
-              <label className="form-check-label" htmlFor={`true-${question._id}`}>
-                True
-              </label>
-            </div>
-            <div className="form-check mb-2">
-              <input
-                type="radio"
-                className="form-check-input"
-                id={`false-${question._id}`}
-                name={`question-${question._id}`}
-                checked={answer?.answer === false}
-                onChange={() => handleAnswerChange(question._id, false)}
-              />
-              <label className="form-check-label" htmlFor={`false-${question._id}`}>
-                False
-              </label>
-            </div>
+            {tfOrder.map((option: string) => {
+              const value = option === "true";
+              return (
+                <div key={option} className="form-check mb-2">
+                  <input
+                    type="radio"
+                    className="form-check-input"
+                    id={`${option}-${question._id}`}
+                    name={`question-${question._id}`}
+                    checked={answer?.answer === value}
+                    onChange={() => handleAnswerChange(question._id, value)}
+                  />
+                  <label className="form-check-label" htmlFor={`${option}-${question._id}`}>
+                    {option === "true" ? "True" : "False"}
+                  </label>
+                </div>
+              );
+            })}
           </div>
         );
 
@@ -156,11 +178,11 @@ export default function QuizTake() {
     }
   };
 
-  if (!quiz || questions.length === 0) {
+  if (!quiz || processedQuestions.length === 0) {
     return <div>Loading...</div>;
   }
 
-  const currentQuestion = questions[currentQuestionIndex];
+  const currentQuestion = processedQuestions[currentQuestionIndex];
   const showOneAtTime = quiz.oneQuestionAtATime;
 
   return (
@@ -193,7 +215,7 @@ export default function QuizTake() {
         <div className="card mb-3">
           <div className="card-header d-flex justify-content-between">
             <span>
-              Question {currentQuestionIndex + 1} of {questions.length}
+              Question {currentQuestionIndex + 1} of {processedQuestions.length}
             </span>
             <span>{currentQuestion.points} pts</span>
           </div>
@@ -210,7 +232,7 @@ export default function QuizTake() {
             >
               Previous
             </button>
-            {currentQuestionIndex < questions.length - 1 ? (
+            {currentQuestionIndex < processedQuestions.length - 1 ? (
               <button className="btn btn-primary" onClick={handleNext}>
                 Next
               </button>
@@ -224,7 +246,7 @@ export default function QuizTake() {
       ) : (
         // All questions at once
         <div>
-          {questions.map((question: any, index: number) => (
+          {processedQuestions.map((question: any, index: number) => (
             <div key={question._id} className="card mb-3">
               <div className="card-header d-flex justify-content-between">
                 <span>Question {index + 1}</span>
@@ -249,7 +271,7 @@ export default function QuizTake() {
         <div className="card">
           <div className="card-header">Questions</div>
           <div className="card-body">
-            {questions.map((q: any, index: number) => {
+            {processedQuestions.map((q: any, index: number) => {
               const ans = answers.find((a) => a.question === q._id);
               const answered = ans?.answer !== null && ans?.answer !== undefined && ans?.answer !== "";
               return (
