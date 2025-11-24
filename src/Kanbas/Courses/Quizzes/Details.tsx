@@ -73,36 +73,13 @@ export default function QuizDetails() {
         ) : (
           quiz.published && (
             <>
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  if (!availability.available) {
-                    alert(`This quiz is ${availability.reason}.`);
-                    return;
-                  }
-                  const limit = quiz.howManyAttempts || 1;
-                  if (quiz.multipleAttempts && attemptCount >= limit) {
-                    alert(`You have reached the maximum number of attempts (${limit}).`);
-                    return;
-                  }
-                  navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/take`);
-                }}
-                disabled={
-                  !availability.available ||
-                  (quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1))
-                }
-              >
-                Take Quiz
-              </button>
-              {!availability.available && (
-                <div className="text-danger ms-3">
-                  Quiz is {availability.reason}
-                </div>
-              )}
-              {availability.available && quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1) && (
-                <div className="text-danger ms-3">
-                  Maximum attempts reached ({quiz.howManyAttempts})
-                </div>
+              {availability.available && !(quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1)) && (
+                <button
+                  className="btn btn-primary"
+                  onClick={() => navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/take`)}
+                >
+                  Take Quiz
+                </button>
               )}
             </>
           )
@@ -110,6 +87,18 @@ export default function QuizDetails() {
       </div>
 
       <hr />
+
+      {!isFaculty && quiz.published && !availability.available && (
+        <div className="alert alert-warning">
+          This quiz is {availability.reason}.
+        </div>
+      )}
+
+      {!isFaculty && quiz.published && availability.available && quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1) && (
+        <div className="alert alert-warning">
+          You have reached the maximum number of attempts ({quiz.howManyAttempts}).
+        </div>
+      )}
 
       <div className="card">
         <div className="card-body">
