@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 import * as quizClient from "./client";
 import * as questionClient from "./Questions/client";
@@ -28,6 +28,7 @@ export default function QuizTake() {
   const [showAccessCodeModal, setShowAccessCodeModal] = useState(false);
   const [accessCodeInput, setAccessCodeInput] = useState("");
   const [accessCodeError, setAccessCodeError] = useState("");
+  const hasSubmittedRef = useRef(false);
 
   const isPreview = window.location.pathname.includes("/preview");
   const isFaculty = currentUser?.role === "FACULTY";
@@ -111,20 +112,53 @@ export default function QuizTake() {
     }
   }, [qid, isPreview, isFaculty, navigate, cid]);
 
+  // Time limit enforcement
+  useEffect(() => {
+    if (!quiz || quiz.timeLimit <= 0 || isPreview || !attemptId) return;
+
+    const interval = setInterval(() => {
+      if (hasSubmittedRef.current) {
+        clearInterval(interval);
+        return;
+      }
+
+      const now = new Date();
+      const elapsed = (now.getTime() - startTime.getTime()) / 1000 / 60; // minutes
+      if (elapsed >= quiz.timeLimit) {
+        clearInterval(interval);
+        hasSubmittedRef.current = true;
+        alert("Time's up! Your quiz will be submitted automatically.");
+        // Get current answers from state
+        setAnswers((currentAnswers) => {
+          attemptClient.submitAttempt(attemptId, currentAnswers).then(() => {
+            navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/results`, {
+              state: { attemptId },
+            });
+          });
+          return currentAnswers;
+        });
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [quiz, startTime, isPreview, attemptId, navigate, cid, qid]);
+
   const handleAnswerChange = (questionId: string, answer: any) => {
     setAnswers((prev) =>
       prev.map((a) => (a.question === questionId ? { ...a, answer } : a))
     );
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (autoSubmit = false) => {
     if (!attemptId && !isPreview) return;
+    if (hasSubmittedRef.current) return; // Prevent double submit
 
-    if (
-      window.confirm(
-        "Are you sure you want to submit your quiz? You will not be able to change your answers."
-      )
-    ) {
+    const confirmMessage = autoSubmit
+      ? null
+      : "Are you sure you want to submit your quiz? You will not be able to change your answers.";
+
+    if (!confirmMessage || window.confirm(confirmMessage)) {
+      hasSubmittedRef.current = true;
       if (isPreview) {
         // For preview, just navigate to results with current answers
         navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/preview/results`, {
@@ -132,7 +166,7 @@ export default function QuizTake() {
         });
       } else {
         // Submit actual attempt
-        const result = await attemptClient.submitAttempt(attemptId!, answers);
+        await attemptClient.submitAttempt(attemptId!, answers);
         navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/results`, {
           state: { attemptId },
         });
@@ -296,7 +330,7 @@ export default function QuizTake() {
                 Next
               </button>
             ) : (
-              <button className="btn btn-success" onClick={handleSubmit}>
+              <button className="btn btn-success" onClick={() => handleSubmit()}>
                 Submit Quiz
               </button>
             )}
@@ -319,7 +353,7 @@ export default function QuizTake() {
             </div>
           ))}
           <div className="d-flex justify-content-end mb-3">
-            <button className="btn btn-success btn-lg" onClick={handleSubmit}>
+            <button className="btn btn-success btn-lg" onClick={() => handleSubmit()}>
               Submit Quiz
             </button>
           </div>
