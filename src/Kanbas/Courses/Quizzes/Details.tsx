@@ -2,11 +2,13 @@ import { useParams, useNavigate } from "react-router";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import * as client from "./client";
+import * as attemptClient from "./Attempts/client";
 
 export default function QuizDetails() {
   const { cid, qid } = useParams();
   const navigate = useNavigate();
   const [quiz, setQuiz] = useState<any>(null);
+  const [attemptCount, setAttemptCount] = useState<number>(0);
   const { currentUser } = useSelector((state: any) => state.accountReducer);
 
   const isFaculty = currentUser?.role === "FACULTY";
@@ -14,8 +16,13 @@ export default function QuizDetails() {
   useEffect(() => {
     if (qid) {
       client.findQuizById(qid).then(setQuiz);
+      if (!isFaculty && currentUser) {
+        attemptClient.findAttemptsForQuiz(qid).then((attempts: any[]) => {
+          setAttemptCount(attempts.length);
+        });
+      }
     }
-  }, [qid]);
+  }, [qid, isFaculty, currentUser]);
 
   if (!quiz) {
     return <div>Loading...</div>;
@@ -52,12 +59,27 @@ export default function QuizDetails() {
           </>
         ) : (
           quiz.published && (
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/take`)}
-            >
-              Take Quiz
-            </button>
+            <>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  const limit = quiz.howManyAttempts || 1;
+                  if (quiz.multipleAttempts && attemptCount >= limit) {
+                    alert(`You have reached the maximum number of attempts (${limit}).`);
+                    return;
+                  }
+                  navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/take`);
+                }}
+                disabled={quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1)}
+              >
+                Take Quiz
+              </button>
+              {quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1) && (
+                <div className="text-danger ms-3">
+                  Maximum attempts reached ({quiz.howManyAttempts})
+                </div>
+              )}
+            </>
           )
         )}
       </div>

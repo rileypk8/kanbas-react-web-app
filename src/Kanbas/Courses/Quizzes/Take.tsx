@@ -25,8 +25,12 @@ export default function QuizTake() {
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [startTime] = useState(new Date());
+  const [showAccessCodeModal, setShowAccessCodeModal] = useState(false);
+  const [accessCodeInput, setAccessCodeInput] = useState("");
+  const [accessCodeError, setAccessCodeError] = useState("");
 
   const isPreview = window.location.pathname.includes("/preview");
+  const isFaculty = currentUser?.role === "FACULTY";
 
   // Shuffle questions/answers if enabled
   const processedQuestions = useMemo(() => {
@@ -47,24 +51,50 @@ export default function QuizTake() {
     });
   }, [quiz, questions]);
 
+  const startQuizAttempt = () => {
+    if (!isPreview) {
+      attemptClient.startAttempt(qid!).then((attempt) => {
+        setAttemptId(attempt._id);
+      });
+    }
+  };
+
+  const handleAccessCodeSubmit = () => {
+    if (accessCodeInput === quiz.accessCode) {
+      setShowAccessCodeModal(false);
+      setAccessCodeError("");
+      startQuizAttempt();
+    } else {
+      setAccessCodeError("Incorrect access code. Please try again.");
+    }
+  };
+
   useEffect(() => {
     if (qid) {
       // Load quiz and questions
-      quizClient.findQuizById(qid).then(setQuiz);
+      quizClient.findQuizById(qid).then((loadedQuiz) => {
+        setQuiz(loadedQuiz);
+
+        // Check if access code is required
+        if (loadedQuiz.accessCode && !isPreview && !isFaculty) {
+          setShowAccessCodeModal(true);
+        } else {
+          // No access code needed, start immediately
+          if (!isPreview) {
+            attemptClient.startAttempt(qid).then((attempt) => {
+              setAttemptId(attempt._id);
+            });
+          }
+        }
+      });
+
       questionClient.findQuestionsForQuiz(qid).then((qs) => {
         setQuestions(qs);
         // Initialize answers array
         setAnswers(qs.map((q: any) => ({ question: q._id, answer: null })));
       });
-
-      // Start attempt
-      if (!isPreview) {
-        attemptClient.startAttempt(qid).then((attempt) => {
-          setAttemptId(attempt._id);
-        });
-      }
     }
-  }, [qid, isPreview]);
+  }, [qid, isPreview, isFaculty]);
 
   const handleAnswerChange = (questionId: string, answer: any) => {
     setAnswers((prev) =>
@@ -288,6 +318,43 @@ export default function QuizTake() {
                 </button>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Access Code Modal */}
+      {showAccessCodeModal && (
+        <div className="modal show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Access Code Required</h5>
+              </div>
+              <div className="modal-body">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter access code"
+                  value={accessCodeInput}
+                  onChange={(e) => setAccessCodeInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAccessCodeSubmit()}
+                />
+                {accessCodeError && (
+                  <div className="text-danger mt-2">{accessCodeError}</div>
+                )}
+              </div>
+              <div className="modal-footer">
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}`)}
+                >
+                  Cancel
+                </button>
+                <button className="btn btn-primary" onClick={handleAccessCodeSubmit}>
+                  Start Quiz
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
