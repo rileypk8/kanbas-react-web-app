@@ -29,6 +29,8 @@ export default function Profile() {
         console.log('[PROFILE] Saving:', profile);
         const result = await client.updateProfile(profile);
         console.log('[PROFILE] Save result:', result);
+        // Update Redux store with new profile data
+        dispatch(setCurrentUser(profile));
     };
     useEffect(() => { fetchProfile(); }, []);
     return (
@@ -64,7 +66,15 @@ export default function Profile() {
                   </div>
                   <div className="mb-3">
                     <label className="form-label">Role</label>
-                    <div className="form-control-plaintext">{profile.role}</div>
+                    {profile.role === "FACULTY" ? (
+                      <select className="form-control" value={profile.role}
+                        onChange={(e) => setProfile({ ...profile, role: e.target.value })}>
+                        <option value="FACULTY">Faculty</option>
+                        <option value="ADMIN">Admin</option>
+                      </select>
+                    ) : (
+                      <div className="form-control-plaintext">{profile.role}</div>
+                    )}
                   </div>
                   <button onClick={saveProfile} className="btn btn-primary w-100 mb-2">
                     Save
