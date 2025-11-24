@@ -26,22 +26,24 @@ export default function Courses({ courses }: { courses: any[]; }) {
             <hr />
             <div className="d-flex">
                 <CoursesNavigation />
-                <Routes>
-                    <Route path="Home" element={<Home />} />
-                    <Route path="Modules" element={<Modules />} />
-                    <Route path="Assignments" element={<Assignments />} />
-                    <Route path="Assignments/:aid" element={<AssignmentEditor course={cid}/>} />
-                    <Route path="Quizzes" element={<Quizzes />} />
-                    <Route path="Quizzes/:qid" element={<QuizDetails />} />
-                    <Route path="Quizzes/:qid/edit" element={<QuizEditor />} />
-                    <Route path="Quizzes/:qid/preview" element={<QuizTake />} />
-                    <Route path="Quizzes/:qid/preview/results" element={<QuizResults />} />
-                    <Route path="Quizzes/:qid/take" element={<QuizTake />} />
-                    <Route path="Quizzes/:qid/results" element={<QuizResults />} />
-                    <Route path="People" element={<PeopleTable />} />
-                    <Route path="People/:uid" element={<PeopleTable />} />
-                    <Route path="Grades" element={<Grades />} />
-                </Routes>
+                <div className="w-50">
+                    <Routes>
+                        <Route path="Home" element={<Home />} />
+                        <Route path="Modules" element={<Modules />} />
+                        <Route path="Assignments" element={<Assignments />} />
+                        <Route path="Assignments/:aid" element={<AssignmentEditor course={cid}/>} />
+                        <Route path="Quizzes" element={<Quizzes />} />
+                        <Route path="Quizzes/:qid" element={<QuizDetails />} />
+                        <Route path="Quizzes/:qid/edit" element={<QuizEditor />} />
+                        <Route path="Quizzes/:qid/preview" element={<QuizTake />} />
+                        <Route path="Quizzes/:qid/preview/results" element={<QuizResults />} />
+                        <Route path="Quizzes/:qid/take" element={<QuizTake />} />
+                        <Route path="Quizzes/:qid/results" element={<QuizResults />} />
+                        <Route path="People" element={<PeopleTable />} />
+                        <Route path="People/:uid" element={<PeopleTable />} />
+                        <Route path="Grades" element={<Grades />} />
+                    </Routes>
+                </div>
             </div>
         </div>
     );

@@ -121,7 +121,7 @@ export default function QuizEditor() {
           </div>
 
           <div className="row mb-3">
-            <div className="col-md-6">
+            <div className="col-auto">
               <label className="form-label">Quiz Type</label>
               <select
                 className="form-control"
@@ -135,7 +135,7 @@ export default function QuizEditor() {
               </select>
             </div>
 
-            <div className="col-md-6">
+            <div className="col-auto">
               <label className="form-label">Assignment Group</label>
               <select
                 className="form-control"
