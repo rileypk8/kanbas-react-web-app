@@ -73,7 +73,7 @@ export default function QuizTake() {
   useEffect(() => {
     if (qid) {
       // Load quiz and questions
-      quizClient.findQuizById(qid).then((loadedQuiz) => {
+      quizClient.findQuizById(qid).then(async (loadedQuiz) => {
         setQuiz(loadedQuiz);
 
         // Check date restrictions (students only)
@@ -86,6 +86,19 @@ export default function QuizTake() {
           }
           if (loadedQuiz.untilDate && new Date(loadedQuiz.untilDate) < now) {
             alert("This quiz is no longer available.");
+            navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}`);
+            return;
+          }
+        }
+
+        // Check webcam requirement (students only, not preview)
+        if (loadedQuiz.webcamRequired && !isFaculty && !isPreview) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            // Got permission, stop the stream immediately (we just needed to verify)
+            stream.getTracks().forEach(track => track.stop());
+          } catch (err) {
+            alert("This quiz requires webcam access. Please grant camera permission and try again.");
             navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}`);
             return;
           }
