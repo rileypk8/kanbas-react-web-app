@@ -110,11 +110,23 @@ export default function QuizResults() {
     navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}`);
   };
 
+  const canShowCorrectAnswers = () => {
+    // Faculty and preview always see details
+    if (isFaculty || isPreview) return true;
+    // If showCorrectAnswers is empty, show immediately
+    if (!quiz.showCorrectAnswers) return true;
+    // Otherwise check if the date has passed
+    const now = new Date();
+    const showDate = new Date(quiz.showCorrectAnswers);
+    return now > showDate;
+  };
+
   if (!quiz || !attempt) {
     return <div>Loading...</div>;
   }
 
   const percentage = quiz.points > 0 ? ((score / quiz.points) * 100).toFixed(1) : 0;
+  const showDetails = canShowCorrectAnswers();
 
   return (
     <div id="wd-quiz-results">
@@ -156,11 +168,13 @@ export default function QuizResults() {
         </div>
       </div>
 
-      <div className="mb-3">
-        <h4>Your Answers</h4>
-      </div>
+      {showDetails ? (
+        <>
+          <div className="mb-3">
+            <h4>Your Answers</h4>
+          </div>
 
-      {questions.map((question: any, index: number) => {
+          {questions.map((question: any, index: number) => {
         const userAnswer = attempt.answers?.find((a: any) => a.question.toString() === question._id.toString());
         const isCorrect = userAnswer ? checkAnswer(question, userAnswer.answer) : false;
 
@@ -258,6 +272,12 @@ export default function QuizResults() {
           </div>
         );
       })}
+        </>
+      ) : (
+        <div className="alert alert-info mt-4">
+          Correct answers will be available after {new Date(quiz.showCorrectAnswers).toLocaleString()}.
+        </div>
+      )}
 
       <div className="d-flex justify-content-between mt-4">
         <button className="btn btn-secondary" onClick={handleBackToQuiz}>
