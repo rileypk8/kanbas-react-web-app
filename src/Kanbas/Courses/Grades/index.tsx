@@ -54,53 +54,64 @@ export default function Grades() {
     return <div className="container">Loading...</div>;
   }
 
-  // Student view: List their quiz attempts
+  // Student view: List their quiz attempts grouped by quiz
   if (!hasFacultyPermissions) {
+    const quizAttemptsMap = new Map<string, any[]>();
+
+    attempts.forEach((attempt: any) => {
+      const quizId = attempt.quiz?._id || attempt.quiz;
+      if (!quizAttemptsMap.has(quizId)) {
+        quizAttemptsMap.set(quizId, []);
+      }
+      quizAttemptsMap.get(quizId)?.push(attempt);
+    });
+
     return (
       <div className="container">
         <h2>Quiz Results</h2>
         {attempts.length === 0 ? (
           <div className="alert alert-info">No quiz attempts yet</div>
         ) : (
-          <table className="table table-striped table-bordered">
-            <thead>
-              <tr>
-                <th>Quiz</th>
-                <th>Attempt</th>
-                <th>Score</th>
-                <th>Submitted</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {attempts.map((attempt: any) => {
-                const quiz = quizzes.find((q) => q._id === attempt.quiz._id || q._id === attempt.quiz);
-                const quizId = attempt.quiz._id || attempt.quiz;
-                const canViewAnswers = quiz && isDueDatePassed(quiz);
+          <div>
+            {Array.from(quizAttemptsMap.entries()).map(([quizId, quizAttempts]) => {
+              const quiz = quizAttempts[0]?.quiz;
+              const quizTitle = quiz?.title || "Unknown Quiz";
+              const quizPoints = quiz?.points || 0;
+              const canViewAnswers = quiz && isDueDatePassed(quiz);
 
-                return (
-                  <tr key={attempt._id}>
-                    <td>{attempt.quiz?.title || "Unknown Quiz"}</td>
-                    <td>{attempt.attemptNumber}</td>
-                    <td>
-                      {attempt.score} / {attempt.quiz?.points || 0}
-                    </td>
-                    <td>{new Date(attempt.submittedAt).toLocaleString()}</td>
-                    <td>
-                      {canViewAnswers && (
-                        <button
-                          className="btn btn-sm btn-primary"
-                          onClick={() => handleViewResults(quizId, attempt._id)}
-                        >
-                          View Answers
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+              return (
+                <div key={quizId} className="card mb-3">
+                  <div className="card-header">
+                    <h5>{quizTitle}</h5>
+                  </div>
+                  <div className="card-body p-0">
+                    <ul className="list-group list-group-flush">
+                      {quizAttempts.map((attempt: any, index: number) => {
+                        const isLatest = index === 0;
+
+                        return (
+                          <li key={attempt._id} className="list-group-item">
+                            <strong>Attempt {attempt.attemptNumber}:</strong> {attempt.score} / {quizPoints}
+                            <span className="text-muted ms-2">
+                              ({new Date(attempt.submittedAt).toLocaleDateString()})
+                            </span>
+                            {isLatest && canViewAnswers && (
+                              <button
+                                className="btn btn-sm btn-link ms-2"
+                                onClick={() => handleViewResults(quizId, attempt._id)}
+                              >
+                                View Answers
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     );
