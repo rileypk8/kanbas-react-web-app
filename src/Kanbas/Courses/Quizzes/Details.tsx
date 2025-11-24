@@ -39,6 +39,19 @@ export default function QuizDetails() {
     });
   };
 
+  const isQuizAvailable = () => {
+    const now = new Date();
+    if (quiz.availableDate && new Date(quiz.availableDate) > now) {
+      return { available: false, reason: "not yet available" };
+    }
+    if (quiz.untilDate && new Date(quiz.untilDate) < now) {
+      return { available: false, reason: "no longer available" };
+    }
+    return { available: true, reason: "" };
+  };
+
+  const availability = isQuizAvailable();
+
   return (
     <div id="wd-quiz-details">
       <div className="d-flex justify-content-end mb-3">
@@ -63,6 +76,10 @@ export default function QuizDetails() {
               <button
                 className="btn btn-primary"
                 onClick={() => {
+                  if (!availability.available) {
+                    alert(`This quiz is ${availability.reason}.`);
+                    return;
+                  }
                   const limit = quiz.howManyAttempts || 1;
                   if (quiz.multipleAttempts && attemptCount >= limit) {
                     alert(`You have reached the maximum number of attempts (${limit}).`);
@@ -70,11 +87,19 @@ export default function QuizDetails() {
                   }
                   navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}/take`);
                 }}
-                disabled={quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1)}
+                disabled={
+                  !availability.available ||
+                  (quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1))
+                }
               >
                 Take Quiz
               </button>
-              {quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1) && (
+              {!availability.available && (
+                <div className="text-danger ms-3">
+                  Quiz is {availability.reason}
+                </div>
+              )}
+              {availability.available && quiz.multipleAttempts && attemptCount >= (quiz.howManyAttempts || 1) && (
                 <div className="text-danger ms-3">
                   Maximum attempts reached ({quiz.howManyAttempts})
                 </div>

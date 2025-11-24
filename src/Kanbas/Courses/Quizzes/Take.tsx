@@ -75,7 +75,22 @@ export default function QuizTake() {
       quizClient.findQuizById(qid).then((loadedQuiz) => {
         setQuiz(loadedQuiz);
 
-        // Check if access code is required
+        // Check date restrictions (students only)
+        if (!isFaculty) {
+          const now = new Date();
+          if (loadedQuiz.availableDate && new Date(loadedQuiz.availableDate) > now) {
+            alert("This quiz is not yet available.");
+            navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}`);
+            return;
+          }
+          if (loadedQuiz.untilDate && new Date(loadedQuiz.untilDate) < now) {
+            alert("This quiz is no longer available.");
+            navigate(`/Kanbas/Courses/${cid}/Quizzes/${qid}`);
+            return;
+          }
+        }
+
+        // Check if access code is required (students only, not preview)
         if (loadedQuiz.accessCode && !isPreview && !isFaculty) {
           setShowAccessCodeModal(true);
         } else {
@@ -94,7 +109,7 @@ export default function QuizTake() {
         setAnswers(qs.map((q: any) => ({ question: q._id, answer: null })));
       });
     }
-  }, [qid, isPreview, isFaculty]);
+  }, [qid, isPreview, isFaculty, navigate, cid]);
 
   const handleAnswerChange = (questionId: string, answer: any) => {
     setAnswers((prev) =>
